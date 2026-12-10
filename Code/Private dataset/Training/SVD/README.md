@@ -16,9 +16,11 @@ other when reproducing published numbers.
 
 ## Run
 
+Dependencies are listed in [`../../../README.md`](../../../README.md#requirements).
+`fineTune.sh` is a SLURM batch script — adapt its resource directives and the
+environment it loads to your cluster.
+
 ```bash
-module load cuda/11.7.1
-conda activate pytorch-cuda       # torch 2.4.1, diffusers 0.32.2
 sbatch fineTune.sh
 ```
 

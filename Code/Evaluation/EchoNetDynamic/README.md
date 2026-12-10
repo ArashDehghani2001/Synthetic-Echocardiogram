@@ -7,15 +7,13 @@ Read `../common/README.md` first — it sets up the patched StyleGAN-V clone and
 the shared `run_metrics.py`.
 
 ```bat
-conda activate arash
 set PYTHONIOENCODING=utf-8
 set CKPT_ROOT=C:\path\to\checkpoints
 ```
 
 The FID/FVD chain below is documented from the scripts' defaults and the pool paths
-they read and write. Unlike `../Private dataset/README.md` it carries **no
-expected-output table**, because these stages have not been re-run to confirm they
-reproduce the reported EchoNet figures.
+they read and write; these stages have not been re-run in this form. Treat it as the
+documented chain rather than a verified reproduction.
 
 ## Stage 1 — real reference pool
 
@@ -44,8 +42,8 @@ it.
 ## Stage 2 — synthetic pool (GPU)
 
 Fully synthetic: the latent DDPM makes the first frame, SVD animates it. No real
-data is used at generation time. This is EchoNet-Synthetic's "LIDM Generated Hearts"
-setting (their Table 2, Dyn: FID 28.8, FVD16 103.5).
+data is used at generation time. This is EchoNet-Synthetic's "LIDM Generated
+Hearts" setting, which is the comparison point for this pool.
 
 ```
 DDPM (4x32x32 latent, 250 steps, clip_sample=False, trailing)

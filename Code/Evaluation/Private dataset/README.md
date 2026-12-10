@@ -7,7 +7,6 @@ Read `../common/README.md` first — it sets up the patched StyleGAN-V clone the
 FID/FVD stages require and holds `run_metrics.py` and `authenticity_test.py`.
 
 ```bat
-conda activate arash
 set PYTHONIOENCODING=utf-8
 set WORKDIR=C:\path\to\workdir            holds data\ and external\stylegan-v
 set PROJECT_ROOT=C:\path\to\project       holds All_views*
@@ -80,18 +79,13 @@ The `*_native` metrics set `resolution=None`, which skips the square-resolution
 check so frames reach the detectors at 556×400. `--resolution 256` is still required
 but only selects the batch size.
 
-### Expected output (1000 clips per arm, all 40 patients)
-
-| arm | FVD | FID |
-|---|---|---|
-| raw (gamma = 0) | 124.20 | 27.11 |
-| **gamma = 0.30** | **84.71** | **25.54** |
-| floor (real_A vs real_B) | 17.08 | 3.43 |
+Three arms are scored: the raw synthetic pool, the gamma = 0.30 pool, and
+`real_A` against `real_B`, which gives the floor that the two synthetic arms
+should be read against. Reported values are in the paper.
 
 Generation is stochastic but seeded (`--seed0 60000`, `torch.manual_seed`), so a
-rerun on the same GPU type should reproduce these closely. FID varies by ~1e-5
-run to run from non-deterministic GPU reduction order; FVD reproduces to ~16
-significant figures.
+rerun on the same GPU type reproduces closely: FID varies by ~1e-5 run to run from
+non-deterministic GPU reduction order, and FVD to ~16 significant figures.
 
 ## Optional
 
@@ -106,9 +100,8 @@ python ..\common\run_metrics.py ^
     --fake %WORKDIR%\data\generated\_allviews_best25_32fps\gamma030 --resolution 256
 ```
 
-Gives 89.57 / 23.24 for gamma = 0.30. The native and 256 protocols differ by < 5 %
-on FVD and < 4 points on FID with the floor unchanged, so the downsample is not
-load-bearing.
+The native and 256 protocols agree closely, with the floor unchanged, so the
+downsample is not load-bearing.
 
 **Verify a pool before reporting it** — `python audit_pools.py` checks provenance
 (no real frame can enter the generator), leakage (no shared frame hashes with the

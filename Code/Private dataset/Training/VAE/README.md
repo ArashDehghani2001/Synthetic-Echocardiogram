@@ -15,9 +15,7 @@ Studies are sorted by folder name; the first 191 are TRAIN and the next 40
 VALIDATION — the same positional split the authenticity and classifier tests use, so
 a model trained here can be scored against those without leakage.
 
-```bash
-conda activate arash          # torch 2.4.1, diffusers 0.32.2
-```
+Dependencies are listed in [`../../../README.md`](../../../README.md#requirements).
 
 ## Run 1 — decoder only
 

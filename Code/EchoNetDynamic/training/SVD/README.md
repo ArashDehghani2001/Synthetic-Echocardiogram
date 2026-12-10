@@ -21,9 +21,11 @@ substitute one for the other when reproducing published numbers.
 
 ## Run — EF-conditioned
 
+Dependencies are listed in [`../../../README.md`](../../../README.md#requirements).
+The launchers are SLURM batch scripts — adapt their resource directives and the
+environment they load to your cluster.
+
 ```bash
-module load cuda/11.7.1
-conda activate pytorch-cuda       # torch 2.4.1, diffusers 0.32.2
 sbatch finetune_echo_cond.sh
 ```
 

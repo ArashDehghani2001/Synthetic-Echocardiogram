@@ -37,12 +37,13 @@ feature spaces. What differs is the data reader, the neighbour-exclusion granula
    across the two datasets**. DINOv2 ViT-B/14 is identical in both, so report the
    DINOv2 column across datasets, or re-run one side first.
 
-## Reproduction status
+## Reported values
 
-| | FID/FVD | memorization |
-|---|---|---|
-| private | expected-output table in its README, verified | commands documented, not re-run |
-| EchoNet | commands documented, no expected-output table | commands documented, not re-run |
+These READMEs give the commands and the protocol only. The FID, FVD and
+authenticity values the pipeline produces are reported in the paper; nothing here
+restates them, so a rerun is compared against the paper rather than against this
+documentation.
 
-Only the private FID/FVD pipeline ships with numbers to check a rerun against. Each
-README marks which of its sections are verified.
+The private FID/FVD chain has been run end to end as written. The EchoNet chain is
+documented from the scripts' defaults and the pool paths they read and write, and
+has not been re-run in that form.

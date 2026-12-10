@@ -86,12 +86,11 @@ The private chain imports `nn_min` from here, so put this directory on the path:
 set PYTHONPATH=C:\path\to\Code\Evaluation\common
 ```
 
-## Environments
+## Environment
 
-| task | environment |
-|---|---|
-| generation (loads a model) | `arash` — torch 2.4.1, diffusers 0.32.2 |
-| metrics, analysis, figures | `sam2env` — torch 2.5.1, scipy, cv2 |
+Dependencies are listed in [`../../README.md`](../../README.md#requirements).
+Generation needs `diffusers 0.32.2`; the metric and authenticity scripts need only
+torch, numpy, scipy and OpenCV, and run under either torch 2.4.1 or 2.5.1.
 
 Set `PYTHONIOENCODING=utf-8` — one dependency prints a non-ASCII character.
 

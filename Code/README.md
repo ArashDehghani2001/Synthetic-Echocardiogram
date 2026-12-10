@@ -53,16 +53,44 @@ because the data readers genuinely differ (study folders of PNGs vs `FileList.cs
 + `.avi`), only the EchoNet VAE has a PatchGAN half, and the two LVDM scripts are
 kept separate as noted in their READMEs.
 
-## Environment
+## Requirements
+
+Python 3.10 and a CUDA GPU. Training and generation were run with PyTorch 2.4.1
+(CUDA 12.1 build); the FID/FVD and authenticity scripts also run on PyTorch 2.5.1.
+
+| package | version | used for |
+|---|---|---|
+| `torch` / `torchvision` | 2.4.1 / 0.19.1 | everything |
+| `diffusers` | **0.32.2** (required) | VAE, LIDM, SVD; the SVD scripts depend on its `AutoencoderKLTemporalDecoder` API |
+| `accelerate` | 1.4.0 | all training scripts |
+| `transformers` | 4.57.1 | SVD image encoder (CLIP) |
+| `huggingface_hub` | 0.34.4 | model downloads |
+| `safetensors` | 0.6.2 | checkpoint loading |
+| `einops` | 0.8.1 | SVD training |
+| `numpy` | 2.2.6 | everything |
+| `scipy` | 1.15.3 | metrics, authenticity |
+| `pandas` | 2.3.3 | EchoNet `FileList.csv`, result tables |
+| `opencv-python` | 4.12.0 | video and frame I/O |
+| `pillow` | 12.2.0 | frame I/O |
+| `imageio` | 2.37.0 | EchoNet pool export |
+| `matplotlib` | 3.10.7 | figures |
+| `tqdm` | 4.68.3 | progress bars |
+| `packaging` | 25.0 | version checks |
+| `scikit-learn` | 1.7.2 | `LIDM/ImageModelTraining.ipynb` only |
+| `omegaconf`, `click`, `requests`, `psutil` | 2.3.1, 8.4.2, 2.32.5, 7.0.0 | StyleGAN-V metric code (`Evaluation/common`) |
 
 ```bash
-conda activate arash            # training and generation: torch 2.4.1, diffusers 0.32.2
-conda activate sam2env          # metrics and analysis: torch 2.5.1, scipy, cv2
+pip install torch==2.4.1 torchvision==0.19.1 --index-url https://download.pytorch.org/whl/cu121
+pip install diffusers==0.32.2 accelerate==1.4.0 transformers==4.57.1 huggingface_hub==0.34.4 \
+    safetensors==0.6.2 einops==0.8.1 numpy==2.2.6 scipy==1.15.3 pandas==2.3.3 \
+    opencv-python==4.12.0.88 pillow==12.2.0 imageio==2.37.0 matplotlib==3.10.7 tqdm==4.68.3 \
+    packaging==25.0 scikit-learn==1.7.2 omegaconf==2.3.1 click==8.4.2 requests==2.32.5 psutil==7.0.0
 ```
 
-On a cluster the training environment is `pytorch-cuda`, loaded after
-`module load cuda/11.7.1`. `diffusers 0.32.2` is required — the SVD training scripts
-depend on its `AutoencoderKLTemporalDecoder` API.
+Optional, each behind its own flag in the SVD training scripts: `xformers`
+(`--enable_xformers_memory_efficient_attention`), `bitsandbytes` (`--use_8bit_adam`)
+and `wandb` (`--report_to wandb`). DINOv2 (authenticity) is fetched through
+`torch.hub` on first use, so that step needs internet access once.
 
 ## Checkpoints
 

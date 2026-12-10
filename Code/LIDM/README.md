@@ -7,10 +7,11 @@ frame the video model (stage 3) animates.
 One script serves both datasets — `--dataset private` and `--dataset echonet`
 differ only in the data reader and the input size.
 
-```
-conda activate arash          # torch 2.4.1, diffusers 0.32.2
+```bash
 python train_lidm.py --help
 ```
+
+Dependencies are listed in [`../README.md`](../README.md#requirements).
 
 ## Private dataset → `ddpm-512Epoch149`
 

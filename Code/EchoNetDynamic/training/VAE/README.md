@@ -29,9 +29,7 @@ Set `ECHONET` at the top of the script to the dataset root. Training uses
 `Split == TRAIN`; the per-epoch PSNR / HF-correlation / HF-power / ch-45 row is
 scored on the first 30 `TEST` videos.
 
-```bash
-conda activate arash          # torch 2.4.1, diffusers 0.32.2
-```
+Dependencies are listed in [`../../../README.md`](../../../README.md#requirements).
 
 ## Run 1 — 112, perceptual + GAN
 
@@ -89,7 +87,6 @@ latest checkpoint.
 * **Per-epoch log line** breaks out both terms —
   `Epoch N: rec … mse … perc … g … d … adaptive_w … step … Ns` — so the balance
   between the pixel and perceptual halves stays visible during the run.
-* **Latent capacity, not training length, is the binding constraint.** In the LPIPS
-  sweeps native 112 scored PSNR 23.00 dB / LPIPS 0.3356, versus 27.00 / 0.1478 at
-  cubic-256 and 25.75 / 0.1805 at nearest-224. Those LPIPS figures are reported as a
-  metric, not as the training objective.
+* **Latent capacity, not training length, is the binding constraint.**
+  Reconstruction quality improves markedly from native 112 to the upsampled
+  variants, which is why `--size 224` is the preferred setting.
