@@ -92,28 +92,5 @@ Optional, each behind its own flag in the SVD training scripts: `xformers`
 and `wandb` (`--report_to wandb`). DINOv2 (authenticity) is fetched through
 `torch.hub` on first use, so that step needs internet access once.
 
-## Checkpoints
 
-Model weights are **not** in this repository: ten of the thirteen files the code
-loads exceed GitHub's 100 MB per-file limit, and the two 5.8 GB UNets exceed every
-Git LFS cap. They are distributed separately.
 
-Every script resolves weights through **`CKPT_ROOT`**, falling back to
-`PROJECT_ROOT`:
-
-```bash
-export CKPT_ROOT=/path/to/checkpoints
-```
-
-`checkpoints/README.md` lists each file, its size and what opens it;
-`checkpoints/stage_checkpoints.py` assembles the inference-only subset (14.8 GB of
-the 44 GB that training leaves on disk).
-
-Three weight files are inputs to the code rather than outputs of it:
-
-* `lpips_AE.pth` — the private autoencoder, produced by `VAE/VAE.ipynb` (not
-  included). Loaded by `train_svd.py` and by the evaluation pipeline.
-* `vae_gan.pth` — the EchoNet decoder, exported from a `vae_gan_224` checkpoint.
-  See `EchoNetDynamic/training/VAE/README.md`.
-* `ddpm-512Epoch149/` and `ddpm-256padEpoch{N}/` — the trained LIDM pipelines the
-  generation code loads, from the two `LIDM/` commands.
