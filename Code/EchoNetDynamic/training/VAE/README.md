@@ -72,21 +72,4 @@ python train_vae_echonet.py \
 Add `--resume` to any of these, `--out` unchanged, to continue from that run's
 latest checkpoint.
 
-## Notes
 
-* **The distributed `vae_gan_224` checkpoint was trained with full LPIPS**, not
-  ch-45 — it predates this version of the script. The three commands above produce
-  ch-45 weights and write to `vae_ch45_*` directories so they cannot overwrite the
-  LPIPS runs. The downstream video model loads `vae_gan.pth`, a decoder state dict
-  exported from the LPIPS `vae_gan_224` run, so switching it to a ch-45 decoder
-  means re-exporting that file.
-* **Loss scale.** The ch-45 term sits around 0.3–0.5 here while pixel MSE sits
-  around 0.01, so at `--perc-weight 1.0` the perceptual term dominates by 30–50×, as
-  it does on the private dataset. Lower `--perc-weight` first if reconstructions
-  drift in brightness or geometry.
-* **Per-epoch log line** breaks out both terms —
-  `Epoch N: rec … mse … perc … g … d … adaptive_w … step … Ns` — so the balance
-  between the pixel and perceptual halves stays visible during the run.
-* **Latent capacity, not training length, is the binding constraint.**
-  Reconstruction quality improves markedly from native 112 to the upsampled
-  variants, which is why `--size 224` is the preferred setting.
