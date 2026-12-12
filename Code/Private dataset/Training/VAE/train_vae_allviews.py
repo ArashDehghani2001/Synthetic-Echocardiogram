@@ -4,7 +4,7 @@ Structured like train_vae_echonet.py (EchoNet), minus the adversarial half.
 Both use the same ch-45 perceptual term; the differences here are:
 
   DATA     All_views (556x400 PNG frames per study) instead of EchoNet.
-           Studies sorted by name: the first 191 are TRAIN, the next 40 VALIDATION.
+           Studies sorted by name: the first 191 are TRAIN, the next 41 VALIDATION.
            That matches the split used for the authenticity and classifier tests, so a
            model trained here can be evaluated against those without leakage.
 
@@ -28,7 +28,7 @@ Both use the same ch-45 perceptual term; the differences here are:
 The encoder is frozen by default, so the latent space stays the stock SVD one and anything
 already trained against it remains valid. --train-encoder gives that up.
 
-    python train_vae_allviews.py --size 512 --epochs 60
+    python train_vae_allviews.py --size 512 --epochs 70
     python train_vae_allviews.py --size 512 --perc-weight 0.05
     python train_vae_allviews.py --resume
 """
@@ -52,7 +52,7 @@ from diffusers import AutoencoderKLTemporalDecoder
 
 cv2.setNumThreads(0)
 ALLVIEWS = r"C:\Users\Arash\All_views"
-N_TRAIN, N_VAL = 191, 40
+N_TRAIN, N_VAL = 191, 41
 NATIVE_W, NATIVE_H = 556, 400
 INTERP = {"bicubic": cv2.INTER_CUBIC, "bilinear": cv2.INTER_LINEAR,
           "nearest": cv2.INTER_NEAREST, "area": cv2.INTER_AREA}
@@ -275,9 +275,9 @@ def main():
                     help="only used when --per-study 0: keep every Nth frame")
     ap.add_argument("--out", default=None)
     ap.add_argument("--init", default=None, help="warm start; default = stock SVD VAE")
-    ap.add_argument("--epochs", type=int, default=60)
+    ap.add_argument("--epochs", type=int, default=70)
     ap.add_argument("--batch", type=int, default=4)
-    ap.add_argument("--lr", type=float, default=1e-5)
+    ap.add_argument("--lr", type=float, default=1e-4)
     ap.add_argument("--weight-decay", type=float, default=0.05,
                     help="AdamW decay. The first run used the 0.01 default and the decoder max |w| grew 3.0 to 9.0 over 120 epochs: harmless in fp32, but the activations then overflow fp16, the dtype the pipeline deploys in.")
     ap.add_argument("--clip-grad", type=float, default=1.0,

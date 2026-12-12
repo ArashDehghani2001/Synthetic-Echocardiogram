@@ -4,7 +4,7 @@ Fine-tunes Stable Video Diffusion XT
 (`stabilityai/stable-video-diffusion-img2vid-xt`) on EchoNet-Dynamic:
 image-to-video from a single conditioning frame, **50 frames at 256×256**.
 
-Two scripts, differing only in ejection-fraction control:
+Two scripts with different trainable parameter selections and ejection-fraction control:
 
 | script | launcher | EF control |
 |---|---|---|
@@ -39,7 +39,7 @@ python train_svd_echo_cond.py \
     --seed=123 \
     --mixed_precision="fp16" \
     --width=256 --height=256 \
-    --num_train_epochs=200 \
+    --max_train_steps=20000 \
     --num_frames=50 \
     --output_dir="./output_echonet_ef" \
     --checkpoints_total_limit=5 \
@@ -117,9 +117,11 @@ has been learned, contraction differs across them while the anatomy does not.
 
 ## Classifier-free guidance
 
-InstructPix2Pix-style conditioning dropout at probability 0.1
-(`--conditioning_dropout_prob`). Independent Bernoulli masks zero the CLIP image
+InstructPix2Pix-style conditioning dropout parameter of 0.1
+(`--conditioning_dropout_prob`). Masks derived from one shared uniform draw zero the CLIP image
 embedding (`encoder_hidden_states`) and the conditioning latents
 (`conditional_latents`). `added_time_ids` is **never** masked — so EF, which rides
 there, is *not* subject to guidance. Raising the CFG scale strengthens adherence to
 the conditioning frame, not to the requested EF.
+
+For manuscript-aligned new runs, use `--max_train_steps 20000 --lr_warmup_steps 500 --lr_scheduler constant_with_warmup`. The historical unconditional trainer makes all U-Net parameters trainable; the maintained conditional trainer selects spatial/temporal parameters and optionally `add_embedding`. Existing checkpoint identity must be verified separately.

@@ -27,7 +27,7 @@ stock SVD one.
 
 Set `ECHONET` at the top of the script to the dataset root. Training uses
 `Split == TRAIN`; the per-epoch PSNR / HF-correlation / HF-power / ch-45 row is
-scored on the first 30 `TEST` videos.
+scored on the first 30 `VAL` videos for new runs. Historical test-set monitoring does not establish validation-based checkpoint selection.
 
 Dependencies are listed in [`../../../README.md`](../../../README.md#requirements).
 
@@ -37,23 +37,21 @@ Dependencies are listed in [`../../../README.md`](../../../README.md#requirement
 python train_vae_echonet.py \
     --size 112 \
     --vgg-channel 45 --perc-weight 1.0 \
-    --epochs 60 --batch 32 --lr 1e-5 \
-    --disc-lr 2e-5 --disc-start 2000 --disc-weight 0.5 --disc-layers 2 \
+    --epochs 100 --batch 32 --lr 1e-5 \
+    --disc-lr 2e-4 --disc-start 2000 --disc-weight 0.5 --disc-layers 2 \
     --out ./vae_ch45_gan_112
 ```
 
 ## Run 2 — 224, perceptual only
 
 The discriminator is gated purely by `gstep >= --disc-start`, so pushing that past
-the run's total step count disables the adversarial half. At `--batch 32` this run
-is 933 steps/epoch × 60 epochs ≈ 56 k steps, so `10000000` leaves `g` and `d` at
-exactly 0 throughout.
+the run's total step count disables the adversarial half. The deliberately large `--disc-start` disables the adversarial half throughout this perceptual-only configuration.
 
 ```bash
 python train_vae_echonet.py \
     --size 224 \
     --vgg-channel 45 --perc-weight 1.0 \
-    --epochs 60 --batch 32 --lr 1e-5 \
+    --epochs 215 --batch 16 --lr 1e-5 \
     --disc-start 10000000 \
     --out ./vae_ch45_perc_224
 ```
@@ -64,8 +62,8 @@ python train_vae_echonet.py \
 python train_vae_echonet.py \
     --size 224 \
     --vgg-channel 45 --perc-weight 1.0 \
-    --epochs 60 --batch 32 --lr 1e-5 \
-    --disc-lr 2e-5 --disc-start 2000 --disc-weight 0.5 --disc-layers 2 \
+    --epochs 100 --batch 8 --lr 1e-5 \
+    --disc-lr 2e-4 --disc-start 2000 --disc-weight 0.5 --disc-layers 2 \
     --out ./vae_ch45_gan_224
 ```
 

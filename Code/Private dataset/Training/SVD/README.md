@@ -80,8 +80,8 @@ The conditioning frame's own noise augmentation is sampled separately,
 
 ## Classifier-free guidance
 
-InstructPix2Pix-style conditioning dropout at probability 0.1
-(`--conditioning_dropout_prob`). Independent Bernoulli masks zero the CLIP image
+InstructPix2Pix-style conditioning dropout parameter of 0.1
+(`--conditioning_dropout_prob`). Masks derived from one shared uniform draw zero the CLIP image
 embedding (`encoder_hidden_states`) and the conditioning latents
 (`conditional_latents`). `added_time_ids` is **never** masked, so the fps /
 motion-bucket / noise-aug conditioning is not subject to guidance.
@@ -91,3 +91,7 @@ motion-bucket / noise-aug conditioning is not subject to guidance.
 This run is unconditional with respect to ejection fraction — `motion_bucket_id`
 stays at the constant 127. The private studies have no EF labels; EF control exists
 only in the EchoNet pipeline (`../../../EchoNetDynamic/training/SVD/`).
+
+## Manuscript-aligned new runs
+
+The manuscript specifies 45,000 optimizer steps, spatial and temporal blocks, and a constant schedule after 500 warm-up steps. The historical `train_svd.py` is temporal-only; use the maintained `train_svd_echo_cond.py` with `--dataset_type frames --width 512 --height 512 --num_frames 25 --max_train_steps 45000 --gradient_accumulation_steps 4 --per_gpu_batch_size 1 --lr_scheduler constant_with_warmup --lr_warmup_steps 500 --mixed_precision fp16`, a training-only input folder, and an explicit matching `--vae_ckpt` (omit `--condition_on_ef`). This is a new-run configuration, not a verified reproduction of historical weights.

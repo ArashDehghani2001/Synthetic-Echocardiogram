@@ -11,9 +11,8 @@ the stock autoencoder's `relu1_2` error on this data (0.569, rank 1 of 64) and
 responds to speckle rather than edges, which is why it replaces full LPIPS.
 `--vgg-channel -1` falls back to all 64 channels.
 
-Studies are sorted by folder name; the first 191 are TRAIN and the next 40
-VALIDATION — the same positional split the authenticity and classifier tests use, so
-a model trained here can be scored against those without leakage.
+Studies are sorted by folder name; the first 191 are TRAIN and the next 41
+VALIDATION by default. Verify the actual acquisition identities and subject separation against the manuscript split before training.
 
 Dependencies are listed in [`../../../README.md`](../../../README.md#requirements).
 
@@ -26,7 +25,7 @@ anything already trained against it remains valid.
 python train_vae_allviews.py \
     --size 512 \
     --vgg-channel 45 --perc-weight 1.0 \
-    --epochs 60 --batch 4 --lr 1e-5 \
+    --epochs 70 --batch 4 --lr 1e-4 \
     --out ./vae_allviews_ch45_512
 ```
 
@@ -39,7 +38,7 @@ be retrained against the resulting checkpoint.
 python train_vae_allviews.py \
     --size 512 \
     --vgg-channel 45 --perc-weight 1.0 --train-encoder \
-    --epochs 60 --batch 4 --lr 1e-5 \
+    --epochs 70 --batch 4 --lr 1e-4 \
     --out ./vae_allviews_ch45_512_encdec
 ```
 
@@ -61,3 +60,5 @@ latest checkpoint. `--init` starts from a checkpoint other than stock SVD.
   `../SVD/train_svd.py` loads `lpips_AE.pth`, an earlier LPIPS-trained VAE on the
   same data produced by `VAE/VAE.ipynb` (not included here). The two runs above are
   a later ch-45 decoder refinement scored against it.
+
+The current trainer selects `vae_best.pth` by native-resolution validation PSNR; the manuscript specifies minimum validation loss and ReduceLROnPlateau. These training-logic differences are not changed by the new defaults. Verify the historical training configuration before claiming reproduction.

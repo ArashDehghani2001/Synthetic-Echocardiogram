@@ -602,8 +602,8 @@ def parse_args():
     parser.add_argument(
         "--echonet_split",
         type=str,
-        default=None,
-        help="Restrict EchoNet to one split from FileList.csv, e.g. TRAIN. Default: use every video.",
+        default="TRAIN",
+        help="Restrict EchoNet to one split from FileList.csv (default TRAIN).",
     )
     parser.add_argument(
         "--frame_stride",
@@ -626,12 +626,12 @@ def parse_args():
     parser.add_argument(
         "--num_frames",
         type=int,
-        default=25,
+        default=None,
     )
     parser.add_argument(
         "--width",
         type=int,
-        default=256,
+        default=None,
         help="112 -> pad to 128 -> NEAREST x2. Exactly invertible, and a 32x32 latent, "
              "which the SVD U-Net requires (its latent must be divisible by 8; 224 "
              "gives 28x28 and crashes on older diffusers). Use multiples of 128.",
@@ -639,7 +639,7 @@ def parse_args():
     parser.add_argument(
         "--height",
         type=int,
-        default=256,
+        default=None,
         help="See --width. Must equal --width.",
     )
     parser.add_argument(
@@ -696,7 +696,7 @@ def parse_args():
         default=1,
         help="Batch size (per device) for the training dataloader.",
     )
-    parser.add_argument("--num_train_epochs", type=int, default=100)
+    parser.add_argument("--num_train_epochs", type=int, default=None)
     parser.add_argument(
         "--max_train_steps",
         type=int,
@@ -706,7 +706,7 @@ def parse_args():
     parser.add_argument(
         "--gradient_accumulation_steps",
         type=int,
-        default=1,
+        default=None,
         help="Number of updates steps to accumulate before performing a backward/update pass.",
     )
     parser.add_argument(
@@ -729,7 +729,7 @@ def parse_args():
     parser.add_argument(
         "--lr_scheduler",
         type=str,
-        default="constant",
+        default="constant_with_warmup",
         help=(
             'The scheduler type to use. Choose between ["linear", "cosine", "cosine_with_restarts", "polynomial",'
             ' "constant", "constant_with_warmup"]'
@@ -894,7 +894,7 @@ def parse_args():
     parser.add_argument(
         "--ef_scale",
         type=float,
-        default=1.0,
+        default=3.0,
         help=(
             "Multiplier applied to EF before it enters the motion slot. Stock motion buckets"
             " span 0-255 and EF spans ~10-80, so values above 1 spread EF across more of the"
@@ -926,6 +926,19 @@ def parse_args():
     )
 
     args = parser.parse_args()
+    private = args.dataset_type == "frames"
+    if args.width is None:
+        args.width = 512 if private else 256
+    if args.height is None:
+        args.height = 512 if private else 256
+    if args.num_frames is None:
+        args.num_frames = 25 if private else 50
+    if args.gradient_accumulation_steps is None:
+        args.gradient_accumulation_steps = 4 if private else 8
+    if args.num_train_epochs is None:
+        if args.max_train_steps is None:
+            args.max_train_steps = 45000 if private else 20000
+        args.num_train_epochs = 100
     env_local_rank = int(os.environ.get("LOCAL_RANK", -1))
     if env_local_rank != -1 and env_local_rank != args.local_rank:
         args.local_rank = env_local_rank
