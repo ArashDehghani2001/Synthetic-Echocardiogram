@@ -471,10 +471,10 @@ def parse_args():
     p.add_argument("--image-size", type=int, default=None,
                    help="default 512 (private) / 256 (echonet)")
     p.add_argument("--batch-size", type=int, default=None,
-                   help="default 2 (private) / 64 (echonet)")
+                   help="default 64 (both datasets)")
     p.add_argument("--grad-accum", type=int, default=None,
-                   help="default 1 (private) / 4 (echonet)")
-    p.add_argument("--epochs", type=int, default=200)
+                   help="default 4 (both datasets)")
+    p.add_argument("--epochs", type=int, default=None, help="default 200 (private) / 30 (echonet)")
     p.add_argument("--lr", type=float, default=1e-4)
     p.add_argument("--lr-warmup-steps", type=int, default=500)
     p.add_argument("--ema-decay", type=float, default=0.9999)
@@ -489,7 +489,7 @@ def parse_args():
                         "(UNet weights only: optimizer, LR position and EMA restart)")
     p.add_argument("--augment", action="store_true",
                    help="private only: random H/V flip at p=0.3 (off in the released run)")
-    p.add_argument("--max-studies", type=int, default=271,
+    p.add_argument("--max-studies", type=int, default=232,
                    help="private only: study folders to read, in sorted order")
     p.add_argument("--max-images", type=int, default=None, help="cap the frame count")
     p.add_argument("--max-videos", type=int, default=None, help="echonet only")
@@ -500,7 +500,9 @@ def parse_args():
                    help="echonet: assert the VAE encoder is bit-identical to stock SVD")
     args = p.parse_args()
 
-    defaults = {"private": (512, 2, 1), "echonet": (256, 64, 4)}[args.dataset]
+    defaults = {"private": (512, 64, 4), "echonet": (256, 64, 4)}[args.dataset]
+    if args.epochs is None:
+        args.epochs = 200 if args.dataset == "private" else 30
     if args.image_size is None:
         args.image_size = defaults[0]
     if args.batch_size is None:

@@ -20,7 +20,7 @@ Evaluation/
 checkpoints/                 what every script loads, and how to stage it
 ```
 
-Each folder has a README with the exact command that reproduces its run.
+Each folder documents training or evaluation commands. Manuscript-aligned defaults are intended for new runs, not proof of the configuration of existing checkpoints. See [configuration and provenance](MANUSCRIPT_CONFIG.md).
 
 ## Stages
 
@@ -38,7 +38,8 @@ configuration — input size, clip length, EF conditioning, and which autoencode
 | | private (All_views) | EchoNet-Dynamic |
 |---|---|---|
 | native frame | 556×400 | 112×112 |
-| autoencoder operates at | 512×512 (bicubic) | 256×256 (pad 8 px → 128, NEAREST ×2) |
+| VAE adaptation resolution | 512×512 (bicubic) | 224×224 (nearest ×2); native 112 ablation |
+| diffusion resolution | 512×512 | 256×256 (pad 8 px → 128, nearest ×2) |
 | LIDM latent | 64×64 | 32×32 |
 | clip length | 25 frames | 50 frames |
 | autoencoder | `lpips_AE.pth` (**modified encoder**) | `vae_gan.pth` (stock encoder) |

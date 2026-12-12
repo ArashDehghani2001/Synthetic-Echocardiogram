@@ -23,10 +23,7 @@ python train_lidm.py \
     --output-dir ddpm-512
 ```
 
-Frames are resized to 512×512 (bicubic) and scaled to [-1, 1]. `--max-studies 271`
-(the default) takes the first 271 study folders in sorted order ≈ 39 k frames.
-Defaults for this dataset: `--image-size 512` (64×64 latents), `--batch-size 2`,
-`--grad-accum 1`. The released checkpoint is epoch 149.
+For new runs, frames are resized to 512×512 (bilinear) and scaled to [-1, 1]. Defaults: `--max-studies 232`, `--image-size 512`, `--batch-size 64`, `--grad-accum 4`, and `--epochs 200`. Supply the manuscript training and validation acquisitions; sorted folder order alone cannot establish their identity. The historical checkpoint is epoch 149; its exact training configuration requires verification.
 
 `lpips_AE.pth` has a **modified encoder**, so its latent space is not the stock SVD
 one. It is the autoencoder the private video model
@@ -46,7 +43,7 @@ python train_lidm.py \
 
 `--data-root` is the directory holding `FileList.csv` and `Videos/`. Every frame of
 every `Split == TRAIN` video is read on demand (≈1.3 M frames). Defaults:
-`--image-size 256` (32×32 latents), `--batch-size 64`, `--grad-accum 4` — VAE encode
+`--image-size 256` (32×32 latents), `--batch-size 64`, `--grad-accum 4`, `--epochs 30` — VAE encode
 alone at 256 takes 6.2 GB at batch 64, and the 154 M-param UNet's forward/backward
 comes on top.
 
@@ -110,4 +107,4 @@ that snapshot.
 ---
 
 `ImageModelTraining.ipynb` is the notebook this script was ported from, kept for
-reference. The model, objective and data transforms are unchanged.
+reference. The notebook is retained as historical reference; script defaults now follow the manuscript for new runs.

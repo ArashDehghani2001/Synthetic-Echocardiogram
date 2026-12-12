@@ -34,8 +34,8 @@ upsampling, no interpolation artifacts, and 1/5 the pixels of 256.
 Anything trained here has a NEW latent space, so the DDPM and SVD must be retrained
 against it. That is already implied by dropping the lpips_AE constraint.
 
-    python train_vae_echonet.py --size 112 --epochs 60
-    python train_vae_echonet.py --size 224 --epochs 60      # 4x latent, still 112 out
+    python train_vae_echonet.py --size 112 --epochs 100
+    python train_vae_echonet.py --size 224 --epochs 100      # 4x latent, still 112 out
     python train_vae_echonet.py --resume
 """
 import argparse
@@ -293,13 +293,13 @@ def prune_checkpoints(ck_dir, keep_last):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--size", type=int, default=NATIVE,
+    ap.add_argument("--size", type=int, default=224,
                     help="VAE input size; must be a multiple of 112. 112=native, 224=nearest x2")
     ap.add_argument("--out", default=None)
     ap.add_argument("--init", default=None,
                     help="warm-start decoder; default = stock SVD VAE")
-    ap.add_argument("--epochs", type=int, default=60)
-    ap.add_argument("--batch", type=int, default=32)
+    ap.add_argument("--epochs", type=int, default=100)
+    ap.add_argument("--batch", type=int, default=None, help="default 8 at 224; 32 at 112")
     ap.add_argument("--lr", type=float, default=1e-5)
     ap.add_argument("--vgg-channel", type=int, default=45,
                     help="relu1_2 channel for the perceptual term; -1 = all 64 channels")
@@ -307,7 +307,7 @@ def main():
                     help="weight on the ch-45 term. On EchoNet the term is ~0.3-0.5 while "
                          "pixel MSE is ~0.01, so 1.0 makes it dominate; lower this first "
                          "if reconstructions drift in brightness or geometry")
-    ap.add_argument("--disc-lr", type=float, default=2e-5)
+    ap.add_argument("--disc-lr", type=float, default=2e-4)
     ap.add_argument("--disc-start", type=int, default=2000)
     ap.add_argument("--disc-weight", type=float, default=0.5)
     ap.add_argument("--disc-layers", type=int, default=2)
@@ -322,6 +322,8 @@ def main():
     ap.add_argument("--no-visuals", action="store_true")
     ap.add_argument("--resume", action="store_true")
     args = ap.parse_args()
+    if args.batch is None:
+        args.batch = 8 if args.size == 224 else 32
 
     assert args.size % NATIVE == 0, "--size must be a multiple of 112"
     factor = args.size // NATIVE
@@ -392,7 +394,7 @@ def main():
 
     fl = pd.read_csv(os.path.join(ECHONET, "FileList.csv"))
     eval_frames = []
-    for stem in fl[fl.Split == "TEST"].FileName.astype(str).head(30):
+    for stem in fl[fl.Split == "VAL"].FileName.astype(str).head(30):
         stem = stem[:-4] if stem.endswith(".avi") else stem
         cap = cv2.VideoCapture(os.path.join(ECHONET, "Videos", stem + ".avi"))
         ok, fr = cap.read(); cap.release()
